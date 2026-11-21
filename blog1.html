@@ -62,14 +62,15 @@
         <a href="blog1.html" class="next-link">next&gt;</a>
     </h1>
     <p>
-      Branch prediction is when CPUs in hardware try to predict whether or not a branch instruction is taken or not taken to avoid pipeline stalls.
+      Branch prediction is when CPUs in hardware try to predict whether or not a branch instruction is taken or not taken before the CPU knows. This is done to avoid what are called pipeline stalls
+      which can bottle neck performance especially for longer pipelines.
     </p>
     <p>
       For the purposes of this discussion, the details of why branch predition is useful and how it is implemented is beside the point. Our sole objective right now
       is to think about how code is written and abuse it's properties to yield good prediction in "simple" ways.
     </p>
     <p>
-      Before we begin I want to begin with two simple examples:
+      Lets begin with two simple examples of code so we can get a feel for the problem:
     </p>
 
     <pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">lfsr_step:
@@ -83,8 +84,9 @@ done:                                             ||--------w|
 </code></pre>
 
   <p>
-    This is the RISC-V Assembly for a linear feedback shift register (LFSR), a way to generate psuedo random numbers. We can think of the branch instruction
-    as being "randomly" taken having roughly 1/2 probability of being taken. A side note is that the probability of this branch being taken is exactly
+    This is the RISC-V Assembly for a linear feedback shift register (LFSR) for our purposes you can think of it as a way to generate psuedo random numbers.
+    This code has one branch instruction that has 1/2 probabiity of being taken or not taken.
+    A side note is that the probability of this branch being taken is exactly
     1/2 the proof is actually quite difficult from first principles... but take my word for it.
   </p>
   <p>
