@@ -66,8 +66,8 @@
       which can bottle neck performance especially for longer pipelines.
     </p>
     <p>
-      For the purposes of this discussion, the details of why branch predition is useful and how it is implemented is beside the point. Our sole objective right now
-      is to think about how code is written and abuse it's properties to yield good prediction in "simple" ways.
+      For the purposes of this blog post, the details of why branch predition is useful and how it is implemented is beside the point. I am approaching the problem from the perspective of: "How can I using
+      properties of code, acheive good prediction in 'simple' ways?"
     </p>
     <p>
       Lets begin with two simple examples of code so we can get a feel for the problem:
@@ -118,8 +118,13 @@ inner:                                                         ,===,
   taken or not taken.
 </p>
 <p>
-  This is actually not true. We can get 100% prediction and the strategy is very simple. Enumerate all possible states and replay them on a 2nd
-  attempt. Although this strategy sounds unfeasable, especially when the state space is very large, it is actually the basis of most branch predictors today.
+  This is actually not true. We can get 100% prediction and the strategy is very simple.
+</p>
+</p>
+  We know LFSRs have a finite period p (the amount of numbers we can generate before we start repeating a same sequence). We can then memorize the past p ways out one branch instruction resolved.
+  On the p+1 time step we begin to replay the sequence we memorized.
+
+  Although this strategy sounds unfeasable, especially when the period is very large, patterns in code are fortunately usually small.
 </p>
 
 <p>
@@ -140,7 +145,7 @@ Let's now consider a more simple example:
 </code></pre>
 
 <p>
-Notice that near by branches inform us about other branches, branch instructions often repeat, and some of the branches exibit patterns. It seems there is a lot more here we can work with here! We can even think about some basic strategy here. Maybe we can compress the behaviors of certain branches down to either being a "always taker" or a "never taker"; maybe consider the history of a previous branch instruction and guess that.
+Notice that near by branches inform us about other branches, branch instructions often repeat, and some of the branches exibit patterns. It seems there is a lot more here we can work with here! We can even think about some basic strategy here. Maybe we can compress the behaviors of certain branches down to either being a "always taker" or a "never taker" or  maybe consider the history of a previous branch instruction and guess that.
 </p>
 
 <p>
