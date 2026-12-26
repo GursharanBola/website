@@ -62,6 +62,10 @@
     I was recently working on some dp problems because I recently realized that I forgot how to do edit distance. After some practice I decided to do the regex question
     on leetcode.
     </p>
+
+    <p>
+      I encourage you to work on the problem on your own it will help you understand the rest of this post at the very least. It's also fun!
+    </p>
 <details>
 <summary> Click To See Solution </summary>
 <pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">#I :heart: Python and Christmas!!
@@ -91,8 +95,6 @@ def isMatch(self, s: str, p: str) -> bool:
                 dp[i][j] = False
     return dp[0][0]
 </code></pre>
-</details>
-
 <p>
   This code sucks, I'll admit it. But I will also  say that it follows intuition. A short explanation of this code is that it allows a person to take a wildcard or
   decide not to by checking in advance if the current character we are at in the pattern $\mathtt{p[j]}$ is a "wildcard character" or a character that is an arguement to
@@ -103,9 +105,9 @@ def isMatch(self, s: str, p: str) -> bool:
   $\mathtt{j}$ pointer on $\mathtt{*}$.
 </p>
 <p>
-  The $\mathtt{can\_take\_wildcard}$ and $\mathtt{eq\_prev}$ are there to validate whether are there to check if we can actually enter the wildcard state or continue with a
-  wildcard.
-  The last two if statements handle "normal strings" string with no wildcards in them.
+  The $\mathtt{can\_take\_wildcard}$ and $\mathtt{eq\_prev}$ are there to validate whether are there to check if we can actually enter the wildcard state or continue
+  with a wildcard.
+  The last two if statements handle "normal strings", strings with no wildcards in them.
 </p>
 <p>
   The rest of this code is essentially base cases and checking your indexing. I won't bore you with that.
@@ -114,5 +116,6 @@ def isMatch(self, s: str, p: str) -> bool:
   I hope you found this interesting! If you want a more thorough explanation sorry, I kind of just wanted to post my solution to this problem because I thought it was
   cool!
 </p>
+</details>
 </body>
 </html>
