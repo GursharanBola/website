@@ -61,6 +61,8 @@
     <p>
     I was recently working on some dp problems because I recently realized that I forgot how to do edit distance. After some practice I decided to do the regex question
     on leetcode.
+    </p>
+    <p>
     This was my solution:
     </p>
 
@@ -82,7 +84,7 @@ def isMatch(self, s: str, p: str) -> bool:
                     dp[i][j] = dp[i][j + 1]
             elif p[j + 1] == '*':
                 if can_take_wildcard:
-                    dp[i][j] = dp[i][j + 2] or dp[i + 1][j + 2] or dp[i + 1][j + 1]
+                    dp[i][j] = dp[i][j + 2] or dp[i + 1][j + 1]
                 else:
                     dp[i][j] = dp[i][j + 2]
             elif can_take_wildcard:
@@ -95,15 +97,16 @@ def isMatch(self, s: str, p: str) -> bool:
 <p>
   This code sucks, I'll admit it. But I will also  say that it follows intuition. A short explanation of this code is that it allows a person to take a wildcard or
   decide not to by checking in advance if the current character we are at in the pattern $\mathtt{p[j]}$ is a "wildcard character" or a character that is an arguement to
-  the wildcard operator.
+  the wildcard operator. If we are a wildcard character then can decide to skip or take it.
 </p>
 <p>
-  That was the bulk of the cleverness of the problem, the next was answering how we encode that we decided to take the wildcard. In my code that is done by placing the
-  $\mathtt{j}$ pointer on $\mathtt{'*'}$.
+  That was the bulk of the cleverness of the problem, the next was deciding how we encode that we decided to take the wildcard. In my code that is done by placing the
+  $\mathtt{j}$ pointer on $\mathtt{*}$.
 </p>
 <p>
-  The eq_prev and can_take_wildcard are there to validate whether or not we can actually enter these states or continue with a wildcard. The last two if statements
-  handle "normal strings" comparing strings with only $\mathtt{'.'}$ and lowercase letters.
+  The $\mathtt{can_take_wildcard}$ and $\mathtt{eq_prev}$ are there to validate whether are there to check if we can actually enter the wildcard state or continue with a
+  wildcard.
+  The last two if statements handle "normal strings" string with no wildcards in them.
 </p>
 <p>
   The rest of this code is essentially base cases and checking your indexing. I won't bore you with that.
