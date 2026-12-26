@@ -55,29 +55,62 @@
 
 <body>
     <h1>
-        <span>Photography</span>
-        <a href="blog1.html" class="next-link">next&gt;</a>
+        <span>Regex</span>
+        <a href="blog.html" class="next-link">next&gt;</a>
     </h1>
-    <span>Photography</span>
     <p>
-      I really wish this blog post was inspired something profound but to be completely honest it is because I want to be able to talk about finding purpose but
-      underneath the facade of photography?
-      I thought that I would at least write something
+    I was recently working on some dp problems because I recently realized that I forgot how to do edit distance. After some practice I decided to do the regex question
+    on leetcode.
+    This was my solution:
     </p>
-    <p>
-      here is a website idea maybe I can do have it so that there is a guy who is on a sled and websites are layed out like this
 
-      blog 1             blog 2              blog 3
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">#I :heart: Python
+def isMatch(self, s: str, p: str) -> bool:
+    n, m = len(s), len(p)
+    p += "AA"
+    dp = [[False] * (m + 3) for _ in range(n + 2)]
+    dp[n][m] = True
+    for i in reversed(range(n + 1)):
+        for j in reversed(range(m)):
+            eq_prev = i < n and j > 0 and (p[j - 1] == s[i] or p[j - 1] == '.')
+            can_take_wildcard = i < n and (s[i] == p[j] or p[j] == '.')
+            dp[n][m] = True
+            if p[j] == '*':
+                if eq_prev:
+                    dp[i][j] = dp[i + 1][j] or dp[i][j + 1]
+                else:
+                    dp[i][j] = dp[i][j + 1]
+            elif p[j + 1] == '*':
+                if can_take_wildcard:
+                    dp[i][j] = dp[i][j + 2] or dp[i + 1][j + 2] or dp[i + 1][j + 1]
+                else:
+                    dp[i][j] = dp[i][j + 2]
+            elif can_take_wildcard:
+                dp[i][j] = dp[i + 1][j + 1]
+            else:
+                dp[i][j] = False
+    return dp[0][0]
+</code></pre>
 
-      page 1    <->      page 1      <->     page 1
-        v
-      page 2    <->      page 2      <->     page 2
-
-
-    and there are rings on each website the guy can go through and your job is to draw a course through it
-
-    people can get points for doing interesting things like loops or making sure the guy is as safe as possible or shortest path
-
-    maybe make a list of things they can possibly do or go for on the website
-
-    </p>
+<p>
+  This code sucks, I'll admit it. But I will also  say that it follows intuition. A short explanation of this code is that it allows a person to take a wildcard or
+  decide not to by checking in advance if the current character we are at in the pattern $\mathtt{p[j]}$ is a "wildcard character" or a character that is an arguement to
+  the wildcard operator.
+</p>
+<p>
+  That was the bulk of the cleverness of the problem, the next was answering how we encode that we decided to take the wildcard. In my code that is done by placing the
+  $\mathtt{j}$ pointer on $\mathtt{'*'}$.
+</p>
+<p>
+  The eq_prev and can_take_wildcard are there to validate whether or not we can actually enter these states or continue with a wildcard. The last two if statements
+  handle "normal strings" comparing strings with only $\mathtt{'.'}$ and lowercase letters.
+</p>
+<p>
+  The rest of this code is essentially base cases and checking your indexing. I won't bore you with that.
+</p>
+<p>
+  I hope you found this interesting! If you want a more thorough explanation sorry, I kind of just wanted to post my solution to this problem because I thought it was
+  cool!
+</p>
+</body>
+</html>
