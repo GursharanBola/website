@@ -161,11 +161,10 @@ Notice that near by branches inform us about other branches, branch instructions
   T, NT, NT, T, T, NT
   \]
 
-  Maybe we begin with the strategy we last talked about which is storing the last state of a certain instruction and using that later to predict. This would work
+  Maybe we begin with the strategy we last talked about earlier which was is storing the last state of a certain instruction and using that later to predict. This would work
   but quickly falls apart if the number of instructions that follow this pattern are very large (imagine repeated sets of
   6 branch instructions that exhibit the same pattern). So it seems we need a more clever strategy in this specific case.
 </p>
-
 <p>
   Maybe lets try to learn the function:
   \[
@@ -189,7 +188,9 @@ Notice that near by branches inform us about other branches, branch instructions
 </p>
 <p>
   Why do this pattern history? Well it is simple... it's just a table we have to memorize of size $2^n$. But maybe we can try to just just learn the longest pattern
-  in the data that we have currently seen and predict according to that. This is not a bad thought, the algorithm to do this is called Ukkonen's algorithm it's hard to
+  in the data that we have currently seen and predict according to that.
+
+  This is not a bad thought, the algorithm to do this is called Ukkonen's algorithm it's hard to
   implement in hardware... and anyway, this is a good enough approximation for large branch histories n.
 </p>
 <p>
@@ -246,14 +247,12 @@ Notice that near by branches inform us about other branches, branch instructions
   Some obvious downsides is that say that a within a working set of branch instructions if the branch history is very random, we will take up more space within the table potentially evicting
   other branches that might be accurate predictors. So Gshare doesn't scale well at all high complexity randomized global branch histories.
 </p>
-<img src="xor_bht.svg" alt="" style="display: block; margin: 0 auto; max-width: 100%;">
 <p>
   The next predictor I would like to talk about is a Yeh and Patt two-level predictor that aims to achieve a higher efficency in memory.
   A way to do this would be to
   consider a branch history table which stores the local history of a certain branch. To find a prediction use that pattern to index into a pattern history table which points to a 2 bit counter which
   will provide us with a prediction.
 </p>
-<img src="yeh_patt_large.svg" alt="" style="display: block; margin: 0 auto; max-width: 100%;">
 <p>
   Notice for small enough table size we can start sharing patterns. If two branch instructions have the same local branch pattern and if the local branch pattern is large enough we can reasonably say
   these two branches are strongly coorelated and we should share the same predictor. This lets us have higher efficiency per bit in the predictor for small enough sizes of the branch
