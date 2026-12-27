@@ -67,7 +67,7 @@
     </p>
 <details>
 <summary> Click To See Solution </summary>
-<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"> # Amazing! Wonderful! Wow!
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"> # Play SilkSong!!
 def distinctSubseqII(self, s: str) -> int:
     n = len(s)
     dp = [0] * n
@@ -92,33 +92,42 @@ def distinctSubseqII(self, s: str) -> int:
   the provided string $\mathtt{s}$.
 </p>
 <p>
-  The next was to notice that in the case $\mathtt{abc}$ we can have a weird way of enumerating the states as:
+  The next was to notice that in the case $\mathtt{abc}$ we can have a weird way of generating all subsequences of the string:
   \[
-  (a), (b, ab), (c, ac, bc, abc)
+  \mathtt{(a), (b, ab), (c, ac, bc, abc)}
   \]
-  This is the same as adding the last character to all the prefixes we saw earlier not forgetting to add
-  the value itself. The parenthesis are there to tell you where the index i is. In the solution we can see this pattern within the first if statement.
+  The pattern here is that we add the character at index $\mathtt{i}$ to the prefixes that we generated from the previous iterations.
+  The parenthesis are there to tell you at which index $\mathtt{i}$ we added this collection of prefixes. In the code above we can see this as mutiplying all the
+  prefixes we have seen by 2 and adding 1 for the character itself.
 </p>
 <p>
-  Next we where onto handling the duplicate cases which is the bulk of the difficulty of the problem. It's important to go through the case:
+  Next we where onto handling the duplicate cases which is the bulk of the difficulty of the problem. To help us get some intuitions let go the following case:
   \[
-  abaa
+  \mathtt{abaa}
   \]
   Which has the solution:
   \[
-  (a), (b, ab), (aa, ba, aba), (aaa, baa, abaa)
+  \mathtt{(a), (b, ab), (aa, ba, aba), (aaa, baa, abaa)}
   \]
   Notice that if we continued with our previous recurrance we would have gotten the solution:
   \[
-  (a), (b, ab), (a, aa, ba, aba), (a, aa, ba, aba, aa, aaa, baa, abaa)
+  \mathtt{(a), (b, ab), (a, aa, ba, aba), (a, aa, ba, aba, aa, aaa, baa, abaa)}
   \]
-  Notice that we are double counting! We are replaying what we saw earlier, and we can avoid this if we only add on our new character from the set we last saw our
-  character being used.
+  Notice that we are double counting! We are replaying what we saw earlier, and we can avoid this if we only add on our new character at index %\mathtt{i}% from the set
+  we last saw our character being used.
 </p>
 <p>
-  The intuition for why this is true this always avoids duplicates and neither over counts is that say we are on the ith duplicate of our character then if we start
-  from prefix i-1 then we are jumping to the index just after what where replaying earlier. It doesn't undercount since this is the first instance we have ever seen
-  this new character, it couldn't have been placed any earlier and we have all previous prefixes by dp recurrance.
+  The intuition for why this never over counts is say we are on the $\mathtt{ith}$ duplicate of our character then if we start
+  from prefixes that the $\mathtt{i-1th}$ duplicate generated we are not iterating over again what the $\mathtt{i-1th}$ iteration had already parsed over so we will
+  avoid repeating any prefixes we saw earlier.
+
+  It doesn't undercount since this is the first instance we have ever seen this new character and by the dp recurrance we know that we have generated all valid prefixes
+  using the first $\mathtt{i}$ characters of the string $\mathtt{s}$. This means this is the earliest we could have considered this character and all new prefixes
+  include this character, so considering all new prefixes we can generate using this new character is sufficient.
+</p>
+<p>
+  A clearer picture would be that this is the same as iterating from the beginning (which we agreed gets us all the prefixes) except now we are avoiding the region
+  that creates the duplicates. This is more hand-wavy but I think a more intuative arguement.
 </p>
 <p>
 Finally let's explore the last case:
