@@ -20,6 +20,13 @@
     </script>
 
     <style>
+      .shaded-box {
+          background: #f4f4f4;
+          padding: 12px 16px;
+          border-radius: 4px;
+          margin: 20px 0;
+          overflow-x: auto;
+      }
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 18px;
@@ -114,8 +121,8 @@ def distinctSubseqII(self, s: str) -> int:
   \mathtt{(a), (b, ab), (a, aa, ba, aba), (a, aa, ba, aba, aa, aaa, baa, abaa)}
   \]
   Notice that we are double counting! Even more accurately we are replaying what we saw earlier. We can avoid this if we add on our new character to prefixes from the
-  set $\mathtt{l}$ onward. l is the index in the string we saw the last duplicate of our new character. This index l corresponds to the last set we generated using this
-  character.
+  set $\mathtt{l}$ onward. l is the index in the string we saw the last duplicate of our new character. This index $\mathtt{l}$ corresponds to the last set we generated
+  using this character.
 </p>
 <p>
   The intuition for why this never over counts is say we are on the $\mathtt{ith}$ duplicate of our character then if we start
@@ -148,5 +155,17 @@ Finally let's explore the last case:
   I know I presented the solution quickly but I assure you this took me quite the while to figure out! I am happy that I sat through it since this solution I feel is
   quite nice!
 </p>
+<p>
+  Next I want to talk about the following problem:
+</p>
+
+<div class="shaded-box">
+  <p>
+    Given a dictionary of valid words $\mathtt{dict}$ and a string $\mathtt{s}$, count the number of ways we can split up this string such that all substrings of our
+    split substring are words in the dictionary.
+  </p>
+
+</div>
+
 </body>
 </html>
