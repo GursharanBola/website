@@ -26,8 +26,8 @@
           margin: 20px 0;
           overflow-x: auto;
       }
-      .shaded-box > :first-child { margin-top: 0; }
-      .shaded-box > :last-child  { margin-bottom: 0; }
+      .shaded-box > :first-child { margin-top: 5; }
+      .shaded-box > :last-child  { margin-bottom: 5; }
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 18px;
@@ -75,7 +75,7 @@
     </p>
 <details>
 <summary> Click To See Solution </summary>
-<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"> # Play SilkSong!!
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"> # Play Hollow Knight!!
 def distinctSubseqII(self, s: str) -> int:
     n = len(s)
     dp = [0] * n
@@ -165,8 +165,54 @@ Finally let's explore the last case:
     Given a dictionary of valid words $\mathtt{dict}$ and a string $\mathtt{s}$, count the number of ways we can split up this string such that all substrings of our
     split substring are words in the dictionary.
   </p>
+  <p>
+    Like always I recommend that you try this problem before looking at the solution, this one is esspecially satisfying I think.
+  </p>
 
+<details>
+<summary> Click To See Solution </summary>
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"> #Play SilkSong
+def solve(s, words):
+    n = len(s)
+    dict = {}
+    dp = [0] * (n + 1)
+    dp[n] = 1
+    for word in words:
+        word_len = len(word)
+        if n - word_len <= 0:
+            continue
+        for i in range(0, n - word_len):
+            sub_str = s[i : i+word_len]
+            if sub_str == word:
+                dict.setdefault(i, []).append(word_len)
+    for i in reversed(range(n)):
+        total = 0
+        for jump in dict.get(i, []):
+            total += dp[i + jump]
+        dp[i] = total
+    return dp[0]
+</code></pre>
+</details>
+<p>
+  I was tempted to do this problem by doing some sort of interval dynamic programming but this was more complicated than I wanted to deal with instead I turned my
+  attention noticing that there are a polynomial number of "cuts" that can be made.
+</p>
+<p>
+  After some refining, I decided that this is the approach I would take. I decided to do a precomputation step which would map an index $\mathtt{i}$ to the length
+  of the words in the dictionary that start at index $\mathtt{i}$ in the string.
+</p>
+<p>
+  The mental image that this leaves us are many different extents over the string and we want to find all collections of words that perfectly cover the string.
+</p>
+<p>
+  We can then notice that this is essentially the same as the climbing stairs problem but at each index $\mathtt{i}$ we have an assortment of their lengths / words
+  we can use as our "stride" to get to the next state. From here all we have to do is count the number of valid states there exists to get to get to get to the last
+  dp state.
+</p>
+<p>
+  I found this algorithm extremely satisfying, I don't know why. It's the type of question that just clicked for me again just wanted to share it. I hope you found it
+  very satisfying as well.
+</p>
 </div>
-
 </body>
 </html>
