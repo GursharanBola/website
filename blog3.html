@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subsequences and Stairs</title>
+
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']], 
+        processEscapes: true
+      }
+    };
+    </script>
+
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #000000;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1, h2, h3 {
+            font-family: "Times New Roman", Times, serif;
+            font-weight: normal;
+        }
+        h1 {
+            border-bottom: 1px solid #000000;
+            padding-bottom: 5px;
+            
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        
+        .next-link {
+            font-size: 18px; 
+            color: blue;
+            text-decoration: none;
+        }
+        .next-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>
+        <span>Subsequences and Stairs</span>
+        <a href="blog.html" class="next-link">next&gt;</a>
+    </h1>
+    <p>
+      I wanted to talk about two problems both of which can be found on leetcode but I thought they where interesting enough so I gave them a shot!
+    </p>
+    <p>
+      First, I will describe the solution to distinct subsequences II. Like always I recommend that you try this problem on your own before you view the solution
+      to this problem since it will help your understanding and at the very least is fun to do!
+    </p>
+<details>
+<summary> Click To See Solution </summary>
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"> # Amazing! Wonderful! Wow!
+def distinctSubseqII(self, s: str) -> int:
+    n = len(s)
+    dp = [0] * n
+    last_set = 26 * [-1]
+    seen = set()
+    for i in range(n):
+        char_num = ord(s[i]) - ord('a')
+        last_idx = last_set[char_num]
+        if last_idx == -1:
+            dp[i] = 2 * dp[i - 1] + 1
+        else:
+            dp[i] = 2 * dp[i - 1] - dp[last_idx - 1]
+        last_set[char_num] = i
+    return dp[n - 1]
+</code></pre>
+</details>
+<p>
+  I think this code is actually pretty well written but unforchunately this code is quite difficult to understand.
+</p>
+<p>
+  The way that I solve this problem was to guess that $\mathtt{dp[i]}$ is the the number of distinct subsequences we can make using the first $\mathtt{i}$ characters of
+  the provided string $\mathtt{s}$.
+</p>
+<p>
+  The next was to notice that in the case $\mathtt{abc}$ we can have a weird way of enumerating the states as:
+  \[
+  (a), (b, ab), (c, ac, bc, abc)
+  \]
+  This is the same as adding the last character to all the prefixes we saw earlier not forgetting to add
+  the value itself. The parenthesis are there to tell you where the index i is. In the solution we can see this pattern within the first if statement.
+</p>
+<p>
+  Next we where onto handling the duplicate cases which is the bulk of the difficulty of the problem. It's important to go through the case:
+  \[
+  abaa
+  \]
+  Which has the solution:
+  \[
+  (a), (b, ab), (aa, ba, aba), (aaa, baa, abaa)
+  \]
+  Notice that if we continued with our previous recurrance we would have gotten the solution:
+  \[
+  (a), (b, ab), (a, aa, ba, aba), (a, aa, ba, aba, aa, aaa, baa, abaa)
+  \]
+  Notice that we are double counting! We are replaying what we saw earlier, and we can avoid this if we only add on our new character from the set we last saw our
+  character being used.
+</p>
+<p>
+  The intuition for why this is true this always avoids duplicates and neither over counts is that say we are on the ith duplicate of our character then if we start
+  from prefix i-1 then we are jumping to the index just after what where replaying earlier. It doesn't undercount since this is the first instance we have ever seen
+  this new character, it couldn't have been placed any earlier and we have all previous prefixes by dp recurrance.
+</p>
+<p>
+Finally let's explore the last case:
+</p>
+<p>
+  \[
+  acbbc
+  \]
+  Which has the solution:
+  \[
+  (a), (c, a), (b, ab, cb, acb), (bb, abb, cbb, acbb), (cc, acc, bc, abc, cbc, acbc, bbc, abbc, cbbc, acbbc)
+  \]
+  This case is just to show that we will need to keep track of the last indicies of all the characters. That is what we see in the form of the $\mathtt{last\_set}$ object
+  in the code.
+</p>
+<p>
+  I know I presented the solution quickly but I assure you this took me quite the while to figure out! I am happy that I sat through it since this solution I feel is
+  quite nice!
+</p>
+</body>
+</html>
