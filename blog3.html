@@ -80,7 +80,6 @@ def distinctSubseqII(self, s: str) -> int:
     n = len(s)
     dp = [0] * n
     last_set = 26 * [-1]
-    seen = set()
     for i in range(n):
         char_num = ord(s[i]) - ord('a')
         last_idx = last_set[char_num]
