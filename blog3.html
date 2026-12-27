@@ -113,8 +113,9 @@ def distinctSubseqII(self, s: str) -> int:
   \[
   \mathtt{(a), (b, ab), (a, aa, ba, aba), (a, aa, ba, aba, aa, aaa, baa, abaa)}
   \]
-  Notice that we are double counting! We are replaying what we saw earlier, and we can avoid this if we only add on our new character at index %\mathtt{i}% from the set
-  we last saw our character being used.
+  Notice that we are double counting! Even more accurately we are replaying what we saw earlier. We can avoid this if we add on our new character to prefixes from the
+  set $\mathtt{l}$ onward. l is the index in the string we saw the last duplicate of our new character. This index l corresponds to the last set we generated using this
+  character.
 </p>
 <p>
   The intuition for why this never over counts is say we are on the $\mathtt{ith}$ duplicate of our character then if we start
@@ -134,11 +135,11 @@ Finally let's explore the last case:
 </p>
 <p>
   \[
-  acbbc
+  \mathtt{acbbc}
   \]
   Which has the solution:
   \[
-  (a), (c, a), (b, ab, cb, acb), (bb, abb, cbb, acbb), (cc, acc, bc, abc, cbc, acbc, bbc, abbc, cbbc, acbbc)
+  \mathtt{(a), (c, a), (b, ab, cb, acb), (bb, abb, cbb, acbb), (cc, acc, bc, abc, cbc, acbc, bbc, abbc, cbbc, acbbc)}
   \]
   This case is just to show that we will need to keep track of the last indicies of all the characters. That is what we see in the form of the $\mathtt{last\_set}$ object
   in the code.
