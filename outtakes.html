@@ -58,6 +58,25 @@
             currentIndex = (currentIndex + 1) % images.length;
             images[currentIndex].classList.add('active');
         }
+
+        const DOUBLE_MS = 200;
+        const PAUSE_MS = 350;
+        let clickCount = 0, lastClick = 0, clickGap = 0, clickTimer;
+
+        document.addEventListener('click', () => {
+            const now = Date.now();
+            if (now - lastClick > PAUSE_MS) clickCount = 0;
+            clickCount++;
+            if (clickCount === 2) clickGap = now - lastClick;
+            lastClick = now;
+
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => {
+                if (clickCount === 2 && clickGap <= DOUBLE_MS) {
+                    window.location.href = 'images.html';
+                }
+            }, PAUSE_MS);
+        });
     </script>
 </body>
 </html>
