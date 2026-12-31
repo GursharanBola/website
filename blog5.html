@@ -93,58 +93,62 @@ def countPalindromes(self, s: str) -> int:
   interepret this as the dp states $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$. $\mathtt{dp[i + 1][j]}$ represents palendromic subsequences that don't
   include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{i}$ but do include $\mathtt{j}$. $\mathtt{dp[i][j - 1]}$ represents all
   palendromic subsequences
-  that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get:
+  that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get:
   \[
   \mathtt{dp[i + 1][j] = |A| + |B|}
   \]
   \[
   \mathtt{dp[i][j - 1] = |A| + |C|}
   \]
+  We notice that if $\mathtt{s[i] == s[j]}$ $\mathtt{dp[i][j]}$ represents all palendromic subsequences
+  that include $\mathtt{i}$ and $\mathtt{j}$, don't include $\mathtt{i}$ but does include $\mathtt{j}$, does include $\mathtt{i}$ but doesn't include $\mathtt{j}$ and
+  don't include $\mathtt{i}$ or $\mathtt{j}$.
 </p>
 <p>
-  We notice that whether $\mathtt{s[i] == s[j]}$ or not $\mathtt{dp[i][j]}$ represent all PS that include $\mathtt{i}$ and $\mathtt{j}$, don't include $\mathtt{i}$ or
-  $\mathtt{j}$, don't include $\mathtt{i}$ but does include $\mathtt{j}$, does include $\mathtt{i}$ but doesn't include $\mathtt{j}$.
-</p>
-<p>
-  Assigning this new set the name $\mathtt{D}$ then we get the relationship:
+  Assigning the set that includes $\mathtt{i}$ and $\mathtt{j}$ the name $\mathtt{D}$ we get the relationship:
   \[
-  \mathtt{dp[i][j] = |A| + |B| + |C| + |D|}
+  \mathtt{dp[i][j]} = \mathtt{|A| + |B| + |C| + |D|}
   \]
+  Our goal is turn this equation into a recurrance so we can use dp to find $\mathtt{dp[0][n - 1]}$.
 </p>
 <p>
-  The problem all we have to do now is solve for the cardinality of $\mathtt{D}$. We can do this by noticing that if $\mathtt{s[i] == s[j]}$ $\mathtt{i}$ and
-  $\mathtt{j}$ to the ends to the ends of all palendromes in $\mathtt{A}$ we also need to include the pair $\mathtt{(i, j)}$ as well which gives us:
+  Right now the best we can do is add $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$ which gives us:
+  \[
+  \mathtt{dp[i + 1][j] + dp[i][j - 1] = 2 * |A| + |B| + |C|}
+  \]
+  So it seems we first need a way to remove the duplicate $\mathtt{|A|}$. We can do this by noticing that $\mathtt{dp[i + 1][j - 1]} == \mathtt{|A|}$. This gives us:
+  \[
+  \mathtt{dp[i + 1][j] + dp[i][j - 1] - dp[i - 1][j + 1] = |A| + |B| + |C|}
+  \]
+  We now need to find $\mathtt{|D|}$. We can do this by noticing that since $\mathtt{s[i] == s[j]}$ adding $\mathtt{i}$ and
+  $\mathtt{j}$ to the ends to the ends of all palendromes in $\mathtt{A}$ generates all palendromes we can make by using $\mathtt{i}$ and $\mathtt{j}$ minus the pair
+  $\mathtt{(i, j)}$. Rearranging we get:
   \[
   \mathtt{|D| = |A| + 1}
   \]
-</p>
-<p>
-  Finally we notice that we can represent the cardinality of $\mathtt{A}$ as the dp state $\mathtt{dp[i + 1][j - 1]}$.
-</p>
-<p>
-  Then using algebra if $\mathtt{s[i] == s[j]}$ then:
+  Then using algebra if $\mathtt{s[i] == s[j]}$ then the recurrance becomes:
   \[
   \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1}
   \]
-</p>
-<p>
-  We are not done yet though... we still have handle the cases where $\mathtt{s[i] != s[j]}$. In this case we notice that \[\mathtt{dp[i][j] = |A| + |B| + |C|}\] since
-  the ends are not equal to each other. Using algebra again we can get the recurrance:
+  We are not done yet though we still have handle the cases where $\mathtt{s[i] != s[j]}$. Because the ends are not equal to each other the set $\mathtt{D}$
+  is not included since no palendrome can include both $\mathtt{i}$ and $\mathtt{j}$. Hence if $\mathtt{s[i] != s[j]}$ then the recurrance becomes:
+  \[
+  \mathtt{dp[i][j] = |A| + |B| + |C|}
+  \]
+  We actually calculated this earlier so the recurrance more percisely is this:
   \[
   \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]}
   \]
-</p>
-<p>
   The base cases of this problem are
   if $\mathtt{i}$ is ahead of $\mathtt{j}$ there are no palendromic subsequences since there are no characters beween $\mathtt{i}$ and $\mathtt{j}$ and
-  If the indicies point to the same character we know that single characters are palendromes so they also count. In other words:
-  if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0}$ and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
+  if the $\mathtt{i}$ and $\mathtt{j}$ point to the same chracter there is one palendromic subsequence that character itself.
+  In other words: if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0}$ and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
 </p>
 <p>
-  This problem is long but it's also useful since it's the seccond time that we see inclusion / exclusion help us count. It also shows me that this technique is a lot
+  This problem is long but it's also useful since it's the seccond time that we see inclusion / exclusion help us count. It also showed me that this technique is a lot
   more abstract than I initially thought. In the disctinct subsequences II I had used a special way of generating prefixes and inclusion /
   exclusion to get the final solution. In this problem we didn't have an equivalent visualization of what the recurrance is actually doing instead we are purely
-  using inclusion / exclusion to arrive at the solution. I think this is interesting but a little less satisfying admittedly.
+  using inclusion / exclusion to arrive at the solution. I think this is interesting and powerful tool but a little less satisfying admittedly.
 </p>
 <p>
   That was all! Happy New Year's Eve!!
