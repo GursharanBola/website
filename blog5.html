@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="webpage_icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palendromic Subsequenes</title>
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']], 
+        processEscapes: true
+      }
+    };
+    </script>
+
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #000000;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1, h2, h3 {
+            font-family: "Times New Roman", Times, serif;
+            font-weight: normal;
+        }
+        h1 {
+            border-bottom: 1px solid #000000;
+            padding-bottom: 5px;
+            
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        
+        .next-link {
+            font-size: 18px; 
+            color: blue;
+            text-decoration: none;
+        }
+        .next-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>
+        <span>Palendromic Subsequences</span>
+        <a href="blog.html" class="next-link">next&gt;</a>
+    </h1>
+<p>
+  This is probably the last of these set of problems that I will be posting, from here on I will be posting more interesting problems.
+  But at least for this blog this will be mainly going over the solution to leetcode 2484. I found this problem really difficult and had to use
+  multiple hints to come to the final solution. Ironically the trick to solving this problem is the same as the trick of count subsequences II I had
+  somehow just missed it.
+</p>
+<p>
+  Like always try this problem on your own before looking that the solution below.
+</p>
+<details>
+<summary> Click To See Solution </summary>
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"># Look here!
+def countPalindromes(self, s: str) -> int:
+    n = len(s)
+    dp = [[0] * n for _ in range(n)]
+    for i in range(n):
+        dp[i][i] = 1
+    for i in reversed(range(n)):
+        for j in range(i + 1, n):
+            if s[j] == s[i]:
+                dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1
+            else:
+                dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]
+    return dp[0][n - 1]
+</code></pre>
+</details>
+<p>
+  The dp state we will use is something that is standard for palendrome problems which is $\mathtt{dp[i][j]}$ the number of subsequences that are palendromes between
+  indicies $\mathtt{i}$ and $\mathtt{j}$.
+</p>
+<p>
+  We can begin with this problem by asking "what can we do at each step?" and notice that we can either move $\mathtt{i}$ forward or move $\mathtt{j}$ inward. We can
+  interepret this as the dp states $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$. $\mathtt{dp[i + 1][j]}$ represents palendromic subsequences (PS) that don't
+  include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{i}$ but do include $\mathtt{j}$. $\mathtt{dp[i][j - 1]}$ represents all
+  PS that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get:
+  \[
+  \mathtt{dp[i + 1][j] = |A| + |B|}
+  \mathtt{dp[i][j - 1] = |A| + |C|}
+  \]
+</p>
+<p>
+  We notice that if $\mathtt{s[i] == s[j]}$ then $\mathtt{dp[i][j]$ represent all PS that include $\mathtt{i}$ and $\mathtt{j}$, don't
+  include $\mathtt{i}$ or $\mathtt{j}$, don't include $\mathtt{i}$ but does include $\mathtt{j}$, does include $\mathtt{i}$ but doesn't include $\mathtt{j}$.
+</p>
+<p>
+  Assigning this new set the name $\mathtt{D}$ then we get the relationship:
+  \[
+  \mathtt{dp[i][j] = |A| + |B| + |C| + |D|}
+  \]
+</p>
+<p>
+  The problem all we have to do now is solve for the cardinality of $\mathtt{D}$. We can do this by noticing that if $\mathtt{s[i] == s[j]}$ $\mathtt{i}$ and
+  $\mathtt{j}$ to the ends to the ends of all palendromes in $\mathtt{A}$ we also need to include the pair $\mathtt{(i, j)}$ as well which gives us:
+  \[
+  \mathtt{|D| = |A| + 1}
+  \]
+</p>
+<p>
+  Finally we notice that we can represent the cardinality of $\mathtt{A}$ as the dp state $\mathtt{dp[i + 1][j - 1]}$.
+</p>
+<p>
+  Then using algebra if $\mathtt{s[i] == s[j]}$ then:
+  \[
+  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1}
+  \]
+</p>
+<p>
+  We are not done yet though... we still have handle the cases where $\mathtt{s[i] != s[j]}$. In this case we notice that $\mathtt{dp[i][j] = |A| + |B| + |C|}$ since the
+  ends are not equal to each other.
+</p>
+<p>
+  Using algebra again we can get the recurrance:
+  \[
+  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]}
+  \]
+</p>
+<p>
+  The base cases of this problem are
+  if $\mathtt{i}$ is ahead of $\mathtt{j}$ there are no palendromic subsequences since there are no characters beween $\mathtt{i}$ and $\mathtt{j}$ and
+  If the indicies point to the same character we know that single characters are palendromes so they also count. In other words:
+  if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0$} and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
+</p>
+<p>
+  This problem is long but it's also useful since it's the seccond time that we see inclusion / exclusion help us count. It also shows me that this technique is a lot
+  more abstract than I initially thought. In the disctinct subsequences II I had used a special way of generating prefixes and inclusion /
+  exclusion to get the final solution. In this problem we didn't have an equivalent visualization of what the recurrance is actually doing instead we are purely
+  using inclusion / exclusion to arrive at the solution. I think this is interesting but a little less satisfying admittedly.
+</p>
+<p>
+  That was all! Happy New Year's Eve!!
+</p>
+</body>
+</html>
