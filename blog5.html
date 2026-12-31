@@ -93,7 +93,7 @@ def countPalindromes(self, s: str) -> int:
   interepret this as the dp states $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$. $\mathtt{dp[i + 1][j]}$ represents palendromic subsequences that don't
   include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{i}$ but do include $\mathtt{j}$. $\mathtt{dp[i][j - 1]}$ represents all
   palendromic subsequences
-  that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get:
+  that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get
   \[
   \mathtt{dp[i + 1][j] = |A| + |B|}
   \]
@@ -105,44 +105,44 @@ def countPalindromes(self, s: str) -> int:
   don't include $\mathtt{i}$ or $\mathtt{j}$.
 </p>
 <p>
-  Assigning the set that includes $\mathtt{i}$ and $\mathtt{j}$ the name $\mathtt{D}$ we get the relationship:
+  Assigning the set that includes $\mathtt{i}$ and $\mathtt{j}$ the name $\mathtt{D}$ we get the relationship
   \[
   \mathtt{dp[i][j] = |A| + |B| + |C| + |D|}
   \]
   Our goal is turn this equation into a recurrance so we can use dp to find $\mathtt{dp[0][n - 1]}$.
 </p>
 <p>
-  Right now the best we can do is add $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$ which gives us:
+  Right now the best we can do is add $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$ which gives us
   \[
   \mathtt{dp[i + 1][j] + dp[i][j - 1] = 2 * |A| + |B| + |C|}
   \]
-  So it seems we first need a way to remove the duplicate $\mathtt{|A|}$. We can do this by noticing that $\mathtt{dp[i + 1][j - 1] == |A|}$. This gives us:
+  So it seems we first need a way to remove the duplicate $\mathtt{|A|}$. We can do this by noticing that $\mathtt{dp[i + 1][j - 1] == |A|}$. This gives us
   \[
   \mathtt{dp[i + 1][j] + dp[i][j - 1] - dp[i - 1][j + 1] = |A| + |B| + |C|}
   \]
   We now need to find $\mathtt{|D|}$. We can do this by noticing that since $\mathtt{s[i] == s[j]}$ adding $\mathtt{i}$ and
   $\mathtt{j}$ to the ends to the ends of all palendromes in $\mathtt{A}$ generates all palendromes we can make by using $\mathtt{i}$ and $\mathtt{j}$ minus the pair
-  $\mathtt{(i, j)}$. Rearranging we get:
+  $\mathtt{(i, j)}$. Rearranging we get
   \[
   \mathtt{|D| = |A| + 1}
   \]
   Adding this to our recurrance we get
   \[
-  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1} \quad \mathtt{if s[i] == s[j]}
+  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1} \quad \mathtt{if \enspace s[i] == s[j]}
   \]
   We are not done yet though we still have handle the cases where $\mathtt{s[i] != s[j]}$. Because the ends are not equal to each other the set $\mathtt{D}$
-  is not included since no palendrome can include both $\mathtt{i}$ and $\mathtt{j}$. Hence if $\mathtt{s[i] != s[j]}$ then the recurrance becomes:
+  is not included since no palendrome can include both $\mathtt{i}$ and $\mathtt{j}$. Hence if $\mathtt{s[i] != s[j]}$ then the recurrance becomes
   \[
   \mathtt{dp[i][j] = |A| + |B| + |C|}
   \]
-  We actually calculated this earlier so the recurrance more percisely is this:
+  We actually calculated this earlier so the recurrance more percisely is this
   \[
-  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]} \quad \mathtt{if s[i] != s[j]}
+  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]} \quad \mathtt{if \enspace s[i] != s[j]}
   \]
   The base cases of this problem are
   if $\mathtt{i}$ is ahead of $\mathtt{j}$ there are no palendromic subsequences since there are no characters beween $\mathtt{i}$ and $\mathtt{j}$ and
   if the $\mathtt{i}$ and $\mathtt{j}$ point to the same chracter there is one palendromic subsequence that character itself.
-  In other words: if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0}$ and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
+  In other words if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0}$ and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
 </p>
 <p>
   This problem is long but it's also useful since it's the seccond time that we see inclusion / exclusion help us count. It also showed me that this technique is a lot
