@@ -116,7 +116,7 @@ def countPalindromes(self, s: str) -> int:
   \[
   \mathtt{dp[i + 1][j] + dp[i][j - 1] = 2 * |A| + |B| + |C|}
   \]
-  So it seems we first need a way to remove the duplicate $\mathtt{|A|}$. We can do this by noticing that $\mathtt{dp[i + 1][j - 1]} == \mathtt{|A|}$. This gives us:
+  So it seems we first need a way to remove the duplicate $\mathtt{|A|}$. We can do this by noticing that $\mathtt{dp[i + 1][j - 1] == |A|}$. This gives us:
   \[
   \mathtt{dp[i + 1][j] + dp[i][j - 1] - dp[i - 1][j + 1] = |A| + |B| + |C|}
   \]
@@ -126,9 +126,9 @@ def countPalindromes(self, s: str) -> int:
   \[
   \mathtt{|D| = |A| + 1}
   \]
-  Then using algebra if $\mathtt{s[i] == s[j]}$ then the recurrance becomes:
+  Adding this to our recurrance we get
   \[
-  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1}
+  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1} \quad \mathtt{if s[i] == s[j]}
   \]
   We are not done yet though we still have handle the cases where $\mathtt{s[i] != s[j]}$. Because the ends are not equal to each other the set $\mathtt{D}$
   is not included since no palendrome can include both $\mathtt{i}$ and $\mathtt{j}$. Hence if $\mathtt{s[i] != s[j]}$ then the recurrance becomes:
@@ -137,7 +137,7 @@ def countPalindromes(self, s: str) -> int:
   \]
   We actually calculated this earlier so the recurrance more percisely is this:
   \[
-  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]}
+  \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]} \quad \mathtt{if s[i] != s[j]}
   \]
   The base cases of this problem are
   if $\mathtt{i}$ is ahead of $\mathtt{j}$ there are no palendromic subsequences since there are no characters beween $\mathtt{i}$ and $\mathtt{j}$ and
