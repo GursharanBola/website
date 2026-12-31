@@ -80,7 +80,7 @@ def countPalindromes(self, s: str) -> int:
             if s[j] == s[i]:
                 dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1
             else:
-                dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]
+                            dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]
     return dp[0][n - 1]
 </code></pre>
 </details>
@@ -89,18 +89,21 @@ def countPalindromes(self, s: str) -> int:
   indicies $\mathtt{i}$ and $\mathtt{j}$.
 </p>
 <p>
-  We can begin with this problem by asking "what can we do at each step?" and notice that we can either move $\mathtt{i}$ forward or move $\mathtt{j}$ inward. We can
-  interepret this as the dp states $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$. $\mathtt{dp[i + 1][j]}$ represents palendromic subsequences (PS) that don't
+  We can begin with this problem by asking "What can we do at each step?" and notice that we can either move $\mathtt{i}$ forward or move $\mathtt{j}$ inward. We can
+  interepret this as the dp states $\mathtt{dp[i + 1][j]}$ and $\mathtt{dp[i][j - 1]}$. $\mathtt{dp[i + 1][j]}$ represents palendromic subsequences that don't
   include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that don't include $\mathtt{i}$ but do include $\mathtt{j}$. $\mathtt{dp[i][j - 1]}$ represents all
-  PS that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get:
+  palendromic subsequences
+  that don't include $\mathtt{i}$ or $\mathtt{j}$ and subsequences that include $\mathtt{j}$ but do include $\mathtt{i}$. Assigning these sets names we get:
   \[
   \mathtt{dp[i + 1][j] = |A| + |B|}
+  \]
+  \[
   \mathtt{dp[i][j - 1] = |A| + |C|}
   \]
 </p>
 <p>
-  We notice that if $\mathtt{s[i] == s[j]}$ then $\mathtt{dp[i][j]$ represent all PS that include $\mathtt{i}$ and $\mathtt{j}$, don't
-  include $\mathtt{i}$ or $\mathtt{j}$, don't include $\mathtt{i}$ but does include $\mathtt{j}$, does include $\mathtt{i}$ but doesn't include $\mathtt{j}$.
+  We notice that whether $\mathtt{s[i] == s[j]}$ or not $\mathtt{dp[i][j]}$ represent all PS that include $\mathtt{i}$ and $\mathtt{j}$, don't include $\mathtt{i}$ or
+  $\mathtt{j}$, don't include $\mathtt{i}$ but does include $\mathtt{j}$, does include $\mathtt{i}$ but doesn't include $\mathtt{j}$.
 </p>
 <p>
   Assigning this new set the name $\mathtt{D}$ then we get the relationship:
@@ -125,11 +128,8 @@ def countPalindromes(self, s: str) -> int:
   \]
 </p>
 <p>
-  We are not done yet though... we still have handle the cases where $\mathtt{s[i] != s[j]}$. In this case we notice that $\mathtt{dp[i][j] = |A| + |B| + |C|}$ since the
-  ends are not equal to each other.
-</p>
-<p>
-  Using algebra again we can get the recurrance:
+  We are not done yet though... we still have handle the cases where $\mathtt{s[i] != s[j]}$. In this case we notice that \[\mathtt{dp[i][j] = |A| + |B| + |C|}\] since
+  the ends are not equal to each other. Using algebra again we can get the recurrance:
   \[
   \mathtt{dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]}
   \]
@@ -138,7 +138,7 @@ def countPalindromes(self, s: str) -> int:
   The base cases of this problem are
   if $\mathtt{i}$ is ahead of $\mathtt{j}$ there are no palendromic subsequences since there are no characters beween $\mathtt{i}$ and $\mathtt{j}$ and
   If the indicies point to the same character we know that single characters are palendromes so they also count. In other words:
-  if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0$} and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
+  if $\mathtt{i > j}$ then $\mathtt{dp[i][j] = 0}$ and if $\mathtt{i == j}$ then $\mathtt {dp[i][j] = 1}$
 </p>
 <p>
   This problem is long but it's also useful since it's the seccond time that we see inclusion / exclusion help us count. It also shows me that this technique is a lot
