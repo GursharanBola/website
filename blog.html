@@ -4,8 +4,7 @@
   <link rel="icon" type="image/png" href="webpage_icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tetris Puzzle</title>
-
+    <title>Fast Powers</title>
     <script>
     MathJax = {
       tex: {
@@ -56,25 +55,58 @@
 
 <body>
     <h1>
-        <span>Tetris Puzzle</span>
-        <a href="blog1.html" class="next-link">next&gt;</a>
+        <span>Fast Powers</span>
+        <a href="blog4.html" class="next-link">next&gt;</a>
     </h1>
-    <p>
-      I wanted to make a blog post about tetris since I play it a lot. This is a puzzle that I had made a while back and thought it would fun to make a blog post about it on this website.
-      A link to the puzzle can be found <a href="https://jstris.jezevec10.com/map/96264">here</a>. To solve the puzzle you will need to place the pieces in such a way by the last piece you clear
-      the entire board. This is called a "perfect clear".
+
+    <p>This primarily serves as a test post, but I wanted to write something about computing postive integer powers in $O(\log n)$ time.</p>
+    
+    <p>The motivation for why I crossed paths with this problem was because I wanted a fast power function for computing the spectral brdf for rasterization. 
+    Since I am using C++ and $\mathtt{std::pow}$ is slow (not really, g++ will probably optimize it) I thought that writing a fast power function would be a fun challenge. </p>
+    
+    <p>Since this function needs to be quick, recursion is out of the window. So we need some loop to do this quickly, but how? Well, let's start with a simple example: 
+    \[
+    x^{21}
+    \]
+    this is equal to 
+    \[
+    x^{21} = x^{16} \cdot x^4 \cdot x 
+    \]
+    notice the binary rep of $\mathtt{21}_{10}$ is $\mathtt{10101}_{2}$ and each 1 corresponds to which power of 2 we need. To be quick the program should compute $x^{2^{i}}$
+    where i is the index of the ith bit of the power. To check if the ith bit is 1 shift bits right by $\mathtt{i}$ and & with 1 to get a boolean value that tells us if the ith bit
+    is a 1. If this boolean is true, multiply $x^{2^{i}}$ with the return value. If you keep doing this until no more 1s exist in the power's binary representation you 
+    have a function that can compute powers quickly!
     </p>
+
+    <p>
+    Although this explanation is nice and clean the way that I presented this feels disingenuous. The real way that I stumbled onto this solution, 
+    is to not notice an exponent can be made into a sum of perfect powers of two. Instead I noticed that the problem simplified greatly if the power 
+    was a power of two and worked back from there.
+    </p>
+
+  <p>
+  Since this is actually a well-known idea a common implementation looks like this: 
+  </p>
+    
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">// this is C++, I don't know Rust
+double fastPow(double val, unsigned int exp) {
+    double res = 1.0;
+    while (exp > 0) {
+        if (exp & 1) {
+            res *= val;
+        }
+        val *= val;
+        exp >>= 1;
+    }
+    return res;
+}
+</code></pre>
+
 <p>
-  You will be directed to a website called $\mathtt{jstris.jezevec10.com}$ which is used for competative tetris. Before you begin with the puzzle I recommend that you
-  search through what are called <a href="https://harddrop.com/wiki/Back-to-Back_S/Z-Spin_Triple">s/z-spin </a>, <a href="https://harddrop.com/wiki/L/J-Spin_Double">
-  l/j-spin</a>, and <a href="https://harddrop.com/wiki/T-Spin_Triple">tst</a> setups.
+A footnote about this function is that pow must be an unsigned int because the way that the program shifts bits. Because of two's complement, 
+if -1 is inputted the program experiences biblical levels of overflow. You can handle this edge case with a check for negative exponent without 
+much loss in numbers we can represent, but where is the fun in that?
 </p>
-<p>
-  This is my first puzzle I've made I hope you find it interesting!
-</p>
-<details>
-<summary> Click To See Solution </summary>
-<img src="tetris_puzzle.gif" alt="Tetris puzzle animation" style="display: block; max-width: 100%; height: auto; box-sizing: border-box; margin: 30px auto 12px; border: 4px solid grey;">
-</details>
+
 </body>
 </html>

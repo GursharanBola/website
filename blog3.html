@@ -4,7 +4,7 @@
   <link rel="icon" type="image/png" href="webpage_icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branch Prediction</title>
+    <title>Subsequences and Stairs</title>
 
     <script>
     MathJax = {
@@ -20,10 +20,15 @@
       src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
     </script>
 
-    <link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css">
-    <script src="https://tikzjax.com/v1/tikzjax.js"></script>
-
     <style>
+      .shaded-box {
+          background: #f4f4f4;
+          padding: 12px 16px;
+          margin: 20px 0;
+          overflow-x: auto;
+      }
+      .shaded-box > :first-child { margin-top: 0; }
+      .shaded-box > :last-child  { margin-bottom: 0; }
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 18px;
@@ -59,251 +64,157 @@
 
 <body>
     <h1>
-        <span>Branch Prediction</span>
-        <a href="blog4.html" class="next-link">next&gt;</a>
+        <span>Subsequences and Stairs</span>
+        <a href="blog2.html" class="next-link">next&gt;</a>
     </h1>
     <p>
-      Branch prediction is when CPUs in hardware try to predict whether or not a branch instruction is taken or not taken before the CPU knows. This is done to avoid what are called pipeline stalls
-      which can bottle neck performance especially for longer pipelines.
+      I wanted to talk about two problems both of which can be found on leetcode but I thought they where interesting enough so I gave them a shot!
     </p>
     <p>
-      For the purposes of this blog post, the details of why branch predition is useful and how it is implemented is beside the point. I am approaching the problem from the perspective of: "How can I using
-      properties of code, acheive good prediction in 'simple' ways?"
+      First, I will describe the solution to distinct subsequences II. Like always I recommend that you try this problem on your own before you view the solution
+      to this problem since it will help your understanding and at the very least is fun to do!
     </p>
-    <p>
-      Lets begin with two simple examples of code so we can get a feel for the problem:
-    </p>
-
-    <pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">lfsr_step:
-    andi    t0, a0, 1
-    srli    a0, a0, 1
-    beqz    t0, done                          ^__^
-    li      t1, 0xB400                        (oo)\__________
-    xor     a0, a0, t1                        (__)\          )\/\
-done:                                             ||--------w|
-    ret                                   \|/     ||        ||       \|/
+<details>
+<summary> Click To See Solution </summary>
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"># Play Hollow Knight!
+def distinctSubseqII(self, s: str) -> int:
+    n = len(s)
+    dp = [0] * n
+    last_set = 26 * [-1]
+    for i in range(n):
+        char_num = ord(s[i]) - ord('a')
+        last_idx = last_set[char_num]
+        if last_idx == -1:
+            dp[i] = 2 * dp[i - 1] + 1
+        else:
+            dp[i] = 2 * dp[i - 1] - dp[last_idx - 1]
+        last_set[char_num] = i
+    return dp[n - 1]
 </code></pre>
+</details>
+<p>
+  I think this code is actually pretty well written but unfortunately this code is quite difficult to understand.
+</p>
+<p>
+  The way that I solve this problem was to guess that $\mathtt{dp[i]}$ is the the number of distinct subsequences we can make using the first $\mathtt{i}$ characters of
+  the provided string $\mathtt{s}$.
+</p>
+<p>
+  The next was to notice that in the case $\mathtt{abc}$ we can have a weird way of generating all subsequences of the string:
+  \[
+  \mathtt{(a), (b, ab), (c, ac, bc, abc)}
+  \]
+  The pattern here is that we add the character at index $\mathtt{i}$ to the prefixes that we generated from the previous iterations.
+  The parenthesis are there to tell you at which index $\mathtt{i}$ we added this collection of prefixes. In the code above we can see this as mutiplying all the
+  prefixes we have seen by 2 and adding 1 for the character itself.
+</p>
+<p>
+  Next we where onto handling the duplicate cases which is the bulk of the difficulty of the problem. To help us get some intuitions let go the following case:
+  \[
+  \mathtt{abaa}
+  \]
+  Which has the solution:
+  \[
+  \mathtt{(a), (b, ab), (aa, ba, aba), (aaa, baa, abaa)}
+  \]
+  Notice that if we continued with our previous recurrance we would have gotten the solution:
+  \[
+  \mathtt{(a), (b, ab), (a, aa, ba, aba), (a, aa, ba, aba, aa, aaa, baa, abaa)}
+  \]
+  Notice that we are double counting! Even more accurately we are replaying what we saw earlier. We can avoid this if we add on our new character to prefixes from the
+  set $\mathtt{l}$ onward. $\mathtt{l}$ is the index in the string we saw the last duplicate of our new character. This index $\mathtt{l}$ corresponds to the last set we
+  generated using this character.
+</p>
+<p>
+  The intuition for why this never over counts is say we are on the $\mathtt{ith}$ duplicate of our character then if we start
+  from prefixes that the $\mathtt{i-1th}$ duplicate generated we are not iterating over again what the $\mathtt{i-1th}$ iteration had already parsed over so we will
+  avoid repeating any prefixes we saw earlier.
 
+  It doesn't undercount since this is the first instance we have ever seen this new character and by the dp recurrance we know that we have generated all valid prefixes
+  using the first $\mathtt{i}$ characters of the string $\mathtt{s}$. This means this is the earliest we could have considered this character and all new prefixes
+  include this character, so considering all new prefixes we can generate using this new character is sufficient.
+</p>
+<p>
+  A clearer picture would be that this is the same as iterating from the beginning (which we agreed gets us all the prefixes) except now we are avoiding the region
+  that creates the duplicates. This is more hand-wavy but I think a more intuative arguement.
+</p>
+<p>
+Finally let's explore the last case:
+</p>
+<p>
+  \[
+  \mathtt{acbbc}
+  \]
+  Which has the solution:
+  \[
+  \mathtt{(a), (c, ac), (b, cb, acb), (bb, cbb, acbb), (cc, acc, bc, cbc, acbc ...)}
+  \]
+  This case is just to show that we will need to keep track of the last indicies of all the characters. That is what we see in the form of the $\mathtt{last\_set}$ object
+  in the code.
+</p>
+<p>
+  I know I presented the solution quickly but I assure you this took me quite the while to figure out! I am happy that I sat through it since this solution I feel is
+  quite nice!
+</p>
+<p>
+  Next I want to talk about the following problem:
+</p>
+
+<div class="shaded-box">
   <p>
-    This is the RISC-V Assembly for a linear feedback shift register (LFSR) for our purposes you can think of it as a way to generate psuedo random numbers.
-    This code has one branch instruction that has 1/2 probabiity of being taken or not taken.
-    A side note is that the probability of this branch being taken is exactly
-    1/2 the proof is actually quite difficult from first principles... but take my word for it.
+    Given a dictionary of valid words $\mathtt{dict}$ and a string $\mathtt{s}$, count the number of ways we can split up this string such that all substrings of our
+    split substring are words in the dictionary.
   </p>
-  <p>
-    If you want a simpler problem then maybe prove it for a PRNG that looks like:
-  </p>
+</div>
 
-<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">outer:
-    mv      t4, s0
-    li      t0, 1                        ,===,
-    li      t1, 3                       (_____)
-inner:                                                         ,===,
-    andi    t3, t4, 1                                         (_____)
-    beqz    t3, 1f
-    mul     t0, t0, t1
-    remu    t0, t0, t2                            /__-
-1:  mul     t1, t1, t1                          __ . \
-    remu    t1, t1, t2                            \   \  /
-    srli    t4, t4, 1                              \___\/
-    bnez    t4, inner                                ||
-    andi    t0, t0, 1                               ____
-    beqz    t0, 2f                                  |   \
-    addi    s2, s2, 1                               |    \
-2:  addi    s0, s0, 1                               |     \
-    blt     s0, s1, outer                  \|/      |      \ \|/
+<p>
+  Like always I recommend that you try this problem before looking at the solution, this one is especially satisfying I think.
+</p>
+
+<details>
+<summary> Click To See Solution </summary>
+<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;"># Play SilkSong!
+def solve(s, words):
+    n = len(s)
+    dict = {}
+    dp = [0] * (n + 1)
+    dp[n] = 1
+    for word in words:
+        word_len = len(word)
+        if n - word_len <= 0:
+            continue
+        for i in range(0, n - word_len):
+            sub_str = s[i : i+word_len]
+            if sub_str == word:
+                dict.setdefault(i, []).append(word_len)
+    for i in reversed(range(n)):
+        total = 0
+        for jump in dict.get(i, []):
+            total += dp[i + jump]
+        dp[i] = total
+    return dp[0]
 </code></pre>
-
+</details>
 <p>
-  It seems if we want to predict branches in these methods to a high accuracy we are at a loss. We cannot do better then randomly guessing or just always guessing
-  taken or not taken.
-</p>
-<p>
-  This is actually not true. We can get 100% prediction and the strategy is very simple.
-</p>
-</p>
-  We know LFSRs have a finite period p (the amount of numbers we can generate before we start repeating a same sequence). We can then memorize the past p ways out one branch instruction resolved.
-  On the p+1 time step we begin to replay the sequence we memorized.
-
-  Although this strategy sounds unfeasable, especially when the period is very large, patterns in code are fortunately usually small.
-</p>
-
-<p>
-Let's now consider a more simple example:
-</p>
-
-<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">loop:                           .               .       .               .
-    andi    t1, t0, 15
-    bnez    t1, 1f       .                .                    .            .
-    addi    t2, t2, 1
-1:  andi    t1, t0, 1            ==           .---.
-    beqz    t1, 2f                   ==    __/_:o _\__   .          .
-    addi    t2, t2, 1      .      ==      (___________)
-2:  addi    t0, t0, 1                 .                                     .
-    andi    t1, t0, 7           .                               ==  .---.
-    bnez    t1, loop       .            .           ==           __/_o7 _\__
-    blt     t0, a1, loop                        .          ==   (___________)
-</code></pre>
-
-<p>
-Notice that near by branches inform us about other branches, branch instructions often repeat, and some of the branches exibit patterns. It seems there is a lot more here we can work with here! We can even think about some basic strategy here. Maybe we can compress the behaviors of certain branches down to either being a "always taker" or a "never taker" or  maybe consider the history of a previous branch instruction and guess that.
-</p>
-
-<p>
-  So it seems in programs where there are patterns we can compress the space of all branch possiblities down and retain performance. But is there something other than
-  the randomness the influences how much memory that we have to use to predict accurately? Does the way that we deal with these patterns impact how much we have to
-  store? I don't know! Let's try an example:
-</p>
-
-<p>
-  Say we have a global pattern of branch histories that repeats like this:
-
-  \[
-  T, NT, NT, T, T, NT
-  \]
-
-  Maybe we begin with the strategy we last talked about earlier which was is storing the last state of a certain instruction and using that later to predict. This would work
-  but quickly falls apart if the number of instructions that follow this pattern are very large (imagine repeated sets of
-  6 branch instructions that exhibit the same pattern). So it seems we need a more clever strategy in this specific case.
+  I was tempted to do this problem by doing some sort of interval dp but this was more complicated than I wanted to deal with instead I turned my
+  attention noticing that there are a polynomial number of "cuts" that can be made.
 </p>
 <p>
-  Maybe lets try to learn the function:
-  \[
-  f : \{0,1\}^n \rightarrow \{0,1\}
-  \]
-  where n is the number of bits needed to represent the past n branches and the output is our prediction. We want n to just large enough such that for any contigious
-  substring of length n of the global branch history is unique. Why? Because we want this function to be one to one between pattern and branch instruction.
+  After some refining, I decided that this is the approach I would take. I decided to do a precomputation step which would map an index $\mathtt{i}$ to the length
+  of the words in the dictionary that start at index $\mathtt{i}$ in the string.
 </p>
 <p>
-  In our case $n=3$ and the associated subsequences look like:
+  The mental image that this leaves us are many different extents over the string and we want to find all collections of words that perfectly cover the string.
 </p>
 <p>
-  \[
-  \{T, NT, NT\}, \{NT, NT, T\}, \{NT, T, T\}, \{T, T, NT\}, \{T, NT, T\}, \{NT, T, NT\}
-  \]
+  We can then notice that this is essentially the same as the climbing stairs problem but at each index $\mathtt{i}$ we have an assortment of their lengths / words
+  we can use as our "stride" to get to the next state. From here all we have to do is count the number of valid states there exists to get to get to get to the last
+  dp state.
 </p>
 <p>
-  We can use these six sets to states and map them to $\{T, NT, NT, T, T, NT\}$ in order. If we see a state where our previous three bits of history take on a certain
-  pattern, we can consult our function for a prediction. Thus, for the cost of a global shift register on chip, we can learn
-  can learn and  predict the pattern with great accuracy in steady state.
+  I found this algorithm very nice, I don't know why. It's the type of question that just clicked for me again just wanted to share it. I hope you found it
+  very cool as well.
 </p>
-<p>
-  Why do this pattern history? Well it is simple... it's just a table we have to memorize of size $2^n$. But maybe we can try to just just learn the longest pattern
-  in the data that we have currently seen and predict according to that.
-
-  This is not a bad thought, the algorithm to do this is called Ukkonen's algorithm it's hard to
-  implement in hardware... and anyway, this is a good enough approximation for large branch histories n.
-</p>
-<p>
-  Notice this function differs from the one above since it only scales with the length of the global history pattern and how complex (or not) the pattern is.
-
-  This scheme may also lets us predict with 100% accuracy any program where the global branch history pattern has unique contigious substrings of size three. Strange
-  requirement? Maybe. But its a win if you ask me!
-</p>
-<p>
-  From this exercise the function that we are using to get predictions is also important not only the randomness of a program.
-</p>
-
-<p>
-  I think it might be useful to mention that people do actually implement storing the way a branch instruction last resolved to but with a caveat. People will use what
-  is called a 2-bit counter to predict a specific branch instructions.
-</p>
-<p>
-  A two bit counter can be illustrated with the following FSM. We predict not taken if we are in the bottom two states, and taken otherwise.
-</p>
-<img src="bimodal.svg" alt="" style="display: block; margin: 0 auto; max-width: 100%;">
-<p>
-  This is better since it avoids pathological cases like the pattern $T, NT, T, NT$ that result in 0% of instructions predicted correctly.
-  Obviously there still exists pathaological cases for n-bit counters, but the patterns that are pathalogical get more and arbirary for larger n. The downside of a
-  larger n is that it's harder to learn a new pattern if our branch pattern changes.
-</p>
-<p>
-  Now that we have some intuition for the problem lets begin to formalize this intuition.
-  It might be useful to think about this problem in terms of something called a "working set." In memory caching this is the set of memory addresses a certain program
-  needs in order to execute it's functionality.
-</p>
-<p>
-  An analagous working set for branch prediction are the all the possible states a certain number of branch instructions are allowed to take on.
-  The size of this set is proportional to the error we are willing to accept, how predictable a certain bit of code is, number of branch instructions
-  we are trying to predict simultaniously, and the function we are using to generate predictions.
-</p>
-<p>
-  From this formalization we can get an approximate about of memory we should use for these predictions. We can say that we should size the memory such that it smaller
-  than some percent $\epsilon$ of all sets we will see. Where $\epsilon$ is small.
-</p>
-
-<p>
-  With all of this said lets begin with some pretty good simple branch predictor: Gshare. GShare's premise is to have a have a table of 2-bit counters, indexed by $\text{BranchIP} \oplus \text{GBHR}$.
-</p>
-<p>
-  Why might this be a good idea? Well by having 2 bit counter we can avoid simple pathlogical branch patterns and ensure that we can learn the local histories of certain branches.
-  By performing an XOR with the global branch history register we take into account spatial relationship among branches. Take for example the same working set of branch instructions and two repeating
-  global pattern histories like the one we saw earlier. We can imagine each global pattern as being a key which decides which indicies within the table we are allowed to use for our predictions.
-</p>
-<p>
-  This scheme still allows for learning because if global pattern history where to not change, we will keep accessing the same indicies in our table and eventually learn the behavior of a certain working
-  set.
-</p>
-<p>
-  Some obvious downsides is that say that a within a working set of branch instructions if the branch history is very random, we will take up more space within the table potentially evicting
-  other branches that might be accurate predictors. So Gshare doesn't scale well at all high complexity randomized global branch histories.
-</p>
-<p>
-  The next predictor I would like to talk about is a Yeh and Patt two-level predictor that aims to achieve a higher efficency in memory.
-  A way to do this would be to
-  consider a branch history table which stores the local history of a certain branch. To find a prediction use that pattern to index into a pattern history table which points to a 2 bit counter which
-  will provide us with a prediction.
-</p>
-<p>
-  Notice for small enough table size we can start sharing patterns. If two branch instructions have the same local branch pattern and if the local branch pattern is large enough we can reasonably say
-  these two branches are strongly coorelated and we should share the same predictor. This lets us have higher efficiency per bit in the predictor for small enough sizes of the branch
-  predictor and long enough local branch histories.
-</p>
-<p>
-  This scheme still struggles from a similar worst case performance to that of GShare. If local branch histories change a lot then we may eventually end up overwriting perfectly fine predictions
-  in our pattern history table.
-<p>
-  Despite this lets look at some data on how this scheme performs compared to a state of the art approach called TAGE.
-</p>
-</p>
-<p>
-  Performance of a Yeh and Patt prediction scheme on the BOOM:
-</p>
-<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">    Benchmark   mcycle    minstret  IPC     Mispredicted/Total   Accuracy
-    dhrystone   156992    186031    1.185   1599/36591            95.63%
-    median      9293      4659      0.501   966/6379              84.86%
-    multiply    27439     24100     0.878   1664/15029            88.93%
-    qsort       246040    123506    0.502   11928/63755           81.29%
-    spmv        34518     34466     0.998   1707/8828             80.66%
-    towers      3532      3782      1.071   214/2390              91.05%
-    vvadd       1349      2416      1.791   71/3935               98.20%
-</code></pre>
-<p>
-  The performance of the TAGE scheme on the BOOM:
-</p>
-<pre><code style="font-family: monospace; background: #f4f4f4; display: block; padding: 12px; border-radius: 4px;">    Benchmark   mcycle    minstret  IPC     Mispredicted/Total   Accuracy
-    dhrystone   116467    186031    1.597   83/36878              99.77%
-    median      6060      4659      0.769   515/6469              92.04%
-    multiply    20889     24100     1.154   1212/15633            92.25%
-    qsort       223913    123506    0.552   10941/63846           82.86%
-    spmv        33161     34466     1.039   1273/8897             85.69%
-    towers      3483      3782      1.086   126/3287              96.17%
-    vvadd       1344      2416      1.798   53/3992               98.67%
-</code></pre>
-<p>
-  TAGE we can think about is an adaptive form of the Gshare scheme which performs quite well in practice. TAGE simply creates m gshare tables where their associated
-  GBHR sizes are geometrically
-  distributed. If a resident in a lower rank table keeps giving miss predictions, it gets moved up to a table with a larger GHBR.
-</p>
-<p>
-  The intuition is if a certain branch performs badly in GShare, in TAGE this branch instruction
-  would get provided more context in the form a larger GBHR, and be moved to another table to avoid evicting perfectly fine branches. Even though TAGE is considered state of the art, it is surpising to
-  see how
-  a much simpler scheme like Yeh and Patt can get close in terms of performance without even considering spatial correlations.
-</p>
-<p>
-  That was basically all I wanted to talk about! Hope you found it interesting!
-</p>
-
+</div>
 </body>
 </html>
